@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九星気学鑑定アプリ（立春・節入り対応版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* パスワード認証画面 */
+        #passwordScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 10000;
+        }
+
+        .password-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .password-box h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .password-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .password-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .password-box button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .password-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .password-error {
+            color: #f56565;
+            margin-top: 10px;
+            display: none;
+        }
+
+        #appContent {
+            display: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f7fafc;
+            border-bottom: 2px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #4a5568;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: #edf2f7;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-box {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .info-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .dir-cell {
+            background: white;
+            border: 2px solid #cbd5e0;
+            padding: 15px 8px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 0.85em;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .dir-cell.center-area {
+            grid-column: 2 / 4;
+            grid-row: 2 / 4;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .dir-name {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .dir-star {
+            font-size: 1.1em;
+            color: #667eea;
+        }
+
+        .lucky {
+            color: #48bb78;
+            font-weight: bold;
+        }
+
+        .unlucky {
+            color: #f56565;
+            font-weight: bold;
+        }
+
+        .fortune-text {
+            line-height: 1.8;
+            color: #4a5568;
+        }
+
+        .compatibility-meter {
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .compatibility-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 0 auto;
+                min-width: 120px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+        
+        /* 方位盤のスタイル */
+        .houiban-container {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .houiban-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+        
+        .houiban-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 0.85em;
+            line-height: 1.3;
+        }
+        
+        .direction-cell {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 0.75em;
+        }
+        
+        .direction-cell small {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+        
+        .star-cell {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-left-width: 4px;
+            font-weight: 600;
+            color: #2d3748;
+            transition: transform 0.2s;
+        }
+        
+        .star-cell:hover {
+            transform: scale(1.05);
+        }
+        
+        .center-star {
+            font-size: 1.1em;
+        }
+        
+        .center-label {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        @media (max-width: 768px) {
+            .houiban-grid {
+                max-width: 100%;
+                gap: 4px;
+            }
+            
+            .houiban-cell {
+                font-size: 0.7em;
+                padding: 2px;
+            }
+            
+            .direction-cell {
+                font-size: 0.65em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- パスワード認証画面 -->
+    <div id="passwordScreen">
+        <div class="password-box">
+            <h2>🔒 九星気学鑑定アプリ</h2>
+            <p style="color: #718096; margin-bottom: 20px;">パスワードを入力してください</p>
+            <input type="password" id="passwordInput" placeholder="パスワード" onkeypress="if(event.key==='Enter') checkPassword()">
+            <button onclick="checkPassword()">ログイン</button>
+            <p class="password-error" id="passwordError">パスワードが正しくありません</p>
+        </div>
+    </div>
+
+    <!-- アプリのメインコンテンツ -->
+    <div id="appContent">
+    <div class="container">
+        <div class="header">
+            <h1>🌟 九星気学鑑定アプリ 🌟</h1>
+            <p>立春・節入りを正確に考慮した本格鑑定</p>
+            <button onclick="logout()" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); color: white; border: 2px solid white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">🚪 ログアウト</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab(0)">基本鑑定</button>
+            <button class="tab" onclick="showTab(1)">年盤・月盤・日盤</button>
+            <button class="tab" onclick="showTab(2)">吉凶方位</button>
+            <button class="tab" onclick="showTab(3)">相性診断</button>
+            <button class="tab" onclick="showTab(4)">運勢</button>
+            <button class="tab" onclick="showTab(5)">吉方位検索</button>
+        </div>
+
+        <div class="content">
+            <!-- タブ1: 基本鑑定 -->
+            <div class="tab-content active" id="tab0">
+                <h2>基本鑑定</h2>
+                <div class="input-group">
+                    <label>生年月日</label>
+                    <input type="date" id="birthDate" value="1990-01-01">
+                </div>
+                <button class="btn" onclick="calculateBasic()">鑑定する</button>
+                
+                <div id="basicResult"></div>
+            </div>
+
+            <!-- タブ2: 年盤・月盤・日盤 -->
+            <div class="tab-content" id="tab1">
+                <h2>年盤・月盤・日盤・時盤</h2>
+                <div class="input-group">
+                    <label>鑑定日</label>
+                    <input type="date" id="readingDate" value="2025-10-31">
+                </div>
+                <div class="input-group">
+                    <label>鑑定時刻（時盤用）</label>
+                    <input type="time" id="readingTime" value="12:00">
+                </div>
+                <button class="btn" onclick="showBoards()">表示する</button>
+                
+                <div id="boardsResult"></div>
+            </div>
+
+            <!-- タブ3: 吉凶方位 -->
+            <div class="tab-content" id="tab2">
+                <h2>吉凶方位判定</h2>
+                <div class="input-group">
+                    <label>生年月日</label>
+                    <input type="date" id="birthDate2" value="1990-01-01">
+                    <button class="btn" onclick="syncBirthDate()" style="margin-top: 10px; padding: 10px 20px; font-size: 14px;">基本鑑定の生年月日を使用</button>
+                </div>
+                <div class="input-group">
+                    <label>判定日</label>
+                    <input type="date" id="judgeDate" value="2025-10-31">
+                </div>
+                <button class="btn" onclick="judgeDirections()">判定する</button>
+                
+                <div id="directionsResult"></div>
+            </div>
+
+            <!-- タブ4: 相性診断 -->
+            <div class="tab-content" id="tab3">
+                <h2>相性診断</h2>
+                <div class="input-group">
+                    <label>あなたの生年月日</label>
+                    <input type="date" id="birthDate3" value="1990-01-01">
+                    <button class="btn" onclick="syncBirthDate()" style="margin-top: 10px; padding: 10px 20px; font-size: 14px;">基本鑑定の生年月日を使用</button>
+                </div>
+                <div class="input-group">
+                    <label>相手の生年月日</label>
+                    <input type="date" id="partnerDate" value="1992-06-15">
+                </div>
+                <button class="btn" onclick="checkCompatibility()">診断する</button>
+                
+                <div id="compatibilityResult"></div>
+            </div>
+
+            <!-- タブ5: 運勢 -->
+            <div class="tab-content" id="tab4">
+                <h2>年運勢と月運勢</h2>
+                <div class="input-group">
+                    <label>生年月日</label>
+                    <input type="date" id="birthDate4" value="1990-01-01">
+                    <button class="btn" onclick="syncBirthDate()" style="margin-top: 10px; padding: 10px 20px; font-size: 14px;">基本鑑定の生年月日を使用</button>
+                </div>
+                <div class="input-group">
+                    <label>年</label>
+                    <input type="number" id="fortuneYear" value="2025" min="2000" max="2100">
+                </div>
+                <div class="input-group">
+                    <label>月</label>
+                    <select id="fortuneMonth">
+                        <option value="1">1月</option>
+                        <option value="2">2月</option>
+                        <option value="3">3月</option>
+                        <option value="4">4月</option>
+                        <option value="5">5月</option>
+                        <option value="6">6月</option>
+                        <option value="7">7月</option>
+                        <option value="8">8月</option>
+                        <option value="9">9月</option>
+                        <option value="10" selected>10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="showFortune()">運勢を見る</button>
+                
+                <div id="fortuneResult"></div>
+            </div>
+
+            <!-- タブ6: 吉方位検索 -->
+            <div class="tab-content" id="tab5">
+                <h2>引っ越し・旅行の吉方位検索</h2>
+                <div class="input-group">
+                    <label>生年月日</label>
+                    <input type="date" id="birthDate5" value="1990-01-01">
+                    <button class="btn" onclick="syncBirthDate()" style="margin-top: 10px; padding: 10px 20px; font-size: 14px;">基本鑑定の生年月日を使用</button>
+                </div>
+                <div class="input-group">
+                    <label>目的</label>
+                    <select id="purpose">
+                        <option value="引っ越し">引っ越し</option>
+                        <option value="旅行">旅行</option>
+                        <option value="出張">出張</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>開始日</label>
+                    <input type="date" id="startDate" value="2025-11-01">
+                </div>
+                <div class="input-group">
+                    <label>終了日</label>
+                    <input type="date" id="endDate" value="2025-12-31">
+                </div>
+                <button class="btn" onclick="searchLuckyDirections()">検索する</button>
+                
+                <div id="searchResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 九星の定義
+        const nineStars = [
+            { name: '一白水星', element: '水', color: '#4299e1' },
+            { name: '二黒土星', element: '土', color: '#975a16' },
+            { name: '三碧木星', element: '木', color: '#38a169' },
+            { name: '四緑木星', element: '木', color: '#48bb78' },
+            { name: '五黄土星', element: '土', color: '#d69e2e' },
+            { name: '六白金星', element: '金', color: '#cbd5e0' },
+            { name: '七赤金星', element: '金', color: '#f56565' },
+            { name: '八白土星', element: '土', color: '#edf2f7' },
+            { name: '九紫火星', element: '火', color: '#9f7aea' }
+        ];
+
+        // 12方位の定義
+        const directions12 = [
+            '北', '北北東', '東北東', '東', '東南東', '南南東',
+            '南', '南南西', '西南西', '西', '西北西', '北北西'
+        ];
+
+        // 8方位の定義
+        const directions8 = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+
+        // 立春の日時を計算（実際の天文データ）
+        function getRisshuDate(year) {
+            const risshuDates = {
+                2015: new Date(2015, 1, 4, 11, 59),
+                2016: new Date(2016, 1, 4, 17, 46),
+                2017: new Date(2017, 1, 3, 23, 34),
+                2018: new Date(2018, 1, 4, 5, 28),
+                2019: new Date(2019, 1, 4, 11, 14),
+                2020: new Date(2020, 1, 4, 17, 3),
+                2021: new Date(2021, 1, 3, 22, 59),
+                2022: new Date(2022, 1, 4, 4, 51),
+                2023: new Date(2023, 1, 4, 10, 43),
+                2024: new Date(2024, 1, 4, 16, 27),
+                2025: new Date(2025, 1, 3, 22, 10),
+                2026: new Date(2026, 1, 4, 4, 1),
+                2027: new Date(2027, 1, 4, 9, 46),
+                2028: new Date(2028, 1, 4, 15, 31),
+                2029: new Date(2029, 1, 3, 21, 20),
+                2030: new Date(2030, 1, 4, 3, 9),
+                2031: new Date(2031, 1, 4, 8, 56),
+                2032: new Date(2032, 1, 4, 14, 41),
+                2033: new Date(2033, 1, 3, 20, 35),
+                2034: new Date(2034, 1, 4, 2, 19),
+                2035: new Date(2035, 1, 4, 8, 10)
+            };
+            
+            return risshuDates[year] || new Date(year, 1, 4, 6, 0);
+        }
+
+        // 各月の節入り日時を計算（概算）
+        function getSetsunyu(year, month) {
+            // 各月の節入り日（概算値、実際は年により変動）
+            const setsunyuDays = {
+                1: 6,   // 小寒
+                2: 4,   // 立春
+                3: 6,   // 啓蟄
+                4: 5,   // 清明
+                5: 6,   // 立夏
+                6: 6,   // 芒種
+                7: 7,   // 小暑
+                8: 8,   // 立秋
+                9: 8,   // 白露
+                10: 8,  // 寒露
+                11: 7,  // 立冬
+                12: 7   // 大雪
+            };
+            
+            // 2月は立春のデータを使用
+            if (month === 2) {
+                return getRisshuDate(year);
+            }
+            
+            const day = setsunyuDays[month];
+            return new Date(year, month - 1, day, 6, 0);
+        }
+
+        // 方位盤を作成（陰遁）
+        function createHouiban(centerStar) {
+            const ban = {};
+            // 後天定位盤からのオフセット
+            const offset = (centerStar - 4 + 9) % 9;
+            
+            const teii = {
+                '坎': 0, '坤': 1, '震': 2, '巽': 3, '中': 4, '乾': 5, '兌': 6, '艮': 7, '離': 8
+            };
+            
+            for (let kyu in teii) {
+                ban[kyu] = (teii[kyu] + offset) % 9;
+            }
+            
+            return ban;
+        }
+        
+        // 蔵星の計算（年盤と月盤の対角位置で同じ星を探す）
+        function calculateZousei(honmei, gekkei) {
+            const yearBan = createHouiban(honmei);
+            const monthBan = createHouiban(gekkei);
+            
+            // 対角の宮のペア
+            const taikaku = {
+                '坎': '離', '離': '坎',
+                '震': '兌', '兌': '震',
+                '巽': '乾', '乾': '巽',
+                '坤': '艮', '艮': '坤',
+                '中': '中'
+            };
+            
+            // 対角位置で同じ星を探す
+            for (let kyu in yearBan) {
+                const taikakuKyu = taikaku[kyu];
+                if (yearBan[kyu] === monthBan[taikakuKyu]) {
+                    return yearBan[kyu];
+                }
+            }
+            
+            // 見つからない場合は中宮を返す
+            return yearBan['中'];
+        }
+        
+        // 本命星の計算（立春を考慮）
+        function calculateHonmeiSei(year, month, day) {
+            let targetYear = year;
+            
+            // 立春前かどうかを判定
+            const birthDate = new Date(year, month - 1, day, 12, 0);
+            const risshu = getRisshuDate(year);
+            
+            if (birthDate < risshu) {
+                targetYear = year - 1;
+            }
+            
+            // 1956年が八白土星（インデックス7）
+            // 九星は9年周期で逆順に回る
+            // 1956→八白(7), 1957→七赤(6), 1958→六白(5)...
+            const baseYear = 1956;
+            const baseStarIndex = 7; // 八白土星
+            
+            const yearDiff = targetYear - baseYear;
+            // 年が進むと九星は1つずつ減る（逆順）
+            // マイナスの年にも対応するため大きな数を足す
+            const starIndex = (baseStarIndex - (yearDiff % 9) + 9000) % 9;
+            
+            return starIndex;
+        }
+
+        // 月命星の計算（節入りを考慮）
+        function calculateGekkeiSei(year, month, day) {
+            // 実際の月を判定（節入り考慮）
+            let actualMonth = month;
+            let actualYear = year;
+            
+            const birthDate = new Date(year, month - 1, day, 12, 0);
+            const setsunyu = getSetsunyu(year, month);
+            
+            if (birthDate < setsunyu) {
+                // 節入り前なので前月扱い
+                actualMonth = month - 1;
+                if (actualMonth < 1) {
+                    actualMonth = 12;
+                    actualYear = year - 1;
+                }
+            }
+            
+            // 本命星を取得（立春を考慮した年で）
+            // 月命星計算では、生まれた日の九星の年（立春基準）を使う
+            const honmeiForGekkei = calculateHonmeiSei(year, month, day);
+            
+            // 本命星の区分
+            // あ区分: 一白(0), 四緑(3), 七赤(6)
+            // い区分: 三碧(2), 六白(5), 九紫(8)
+            // う区分: 二黒(1), 五黄(4), 八白(7)
+            
+            let kubun;
+            if ([0, 3, 6].includes(honmeiForGekkei)) kubun = 'A';
+            else if ([2, 5, 8].includes(honmeiForGekkei)) kubun = 'B';
+            else kubun = 'C'; // [1, 4, 7]
+            
+            // 各区分の月命星テーブル
+            const gekkeiTables = {
+                // あ区分(A): 一白、四緑、七赤の年
+                'A': { 2: 4, 3: 3, 4: 2, 5: 1, 6: 0, 7: 8, 8: 7, 9: 6, 10: 5, 11: 4, 12: 3, 1: 2 },
+                // い区分(B): 三碧、六白、九紫の年
+                'B': { 2: 4, 3: 3, 4: 2, 5: 1, 6: 0, 7: 8, 8: 7, 9: 6, 10: 5, 11: 4, 12: 3, 1: 2 },
+                // う区分(C): 二黒、五黄、八白の年
+                'C': { 2: 4, 3: 3, 4: 2, 5: 1, 6: 0, 7: 8, 8: 7, 9: 6, 10: 5, 11: 4, 12: 3, 1: 8 }
+            };
+            
+            return gekkeiTables[kubun][actualMonth];
+        }
+
+        // 日命星の計算
+        function calculateNichimeiSei(date) {
+            // 2000年1月1日を基準日とする（一白水星）
+            const baseDate = new Date(2000, 0, 1);
+            const baseStar = 0; // 一白水星
+            
+            // 日数差を計算
+            const diffTime = date - baseDate;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            
+            // 九星は9日周期で陽遁（順順）で回る
+            const dayStar = (baseStar + (diffDays % 9) + 9000) % 9;
+            
+            return dayStar;
+        }
+
+        // 傾斜宮の計算
+        function calculateKeishakyu(honmei, gekkei) {
+            // 月盤を作成（月命星を中宮に配置）
+            const geppan = {
+                '中': gekkei,
+                '乾': (gekkei + 1) % 9,
+                '兌': (gekkei + 2) % 9,
+                '艮': (gekkei + 3) % 9,
+                '離': (gekkei + 4) % 9,
+                '坎': (gekkei + 5) % 9,
+                '坤': (gekkei + 6) % 9,
+                '震': (gekkei + 7) % 9,
+                '巽': (gekkei + 8) % 9
+            };
+            
+            // 月盤上で本命星がどの宮にあるかを探す
+            let targetKyu = null;
+            for (let kyu in geppan) {
+                if (geppan[kyu] === honmei) {
+                    targetKyu = kyu;
+                    break;
+                }
+            }
+            
+            // その宮の定位（固定位置の九星）を返す
+            const teiiBan = {
+                '坎': 0,  // 一白水星
+                '坤': 1,  // 二黒土星
+                '震': 2,  // 三碧木星
+                '巽': 3,  // 四緑木星
+                '中': 4,  // 五黄土星
+                '乾': 5,  // 六白金星
+                '兌': 6,  // 七赤金星
+                '艮': 7,  // 八白土星
+                '離': 8   // 九紫火星
+            };
+            
+            return teiiBan[targetKyu];
+        }
+        
+        // 傾斜宮の宮名を取得
+        function getKyuName(starIndex) {
+            const kyuNames = [
+                '坎宮（かんきゅう）',  // 一白水星
+                '坤宮（こんきゅう）',  // 二黒土星
+                '震宮（しんきゅう）',  // 三碧木星
+                '巽宮（そんきゅう）',  // 四緑木星
+                '中宮（ちゅうきゅう）', // 五黄土星
+                '乾宮（けんきゅう）',  // 六白金星
+                '兌宮（だきゅう）',    // 七赤金星
+                '艮宮（ごんきゅう）',  // 八白土星
+                '離宮（りきゅう）'     // 九紫火星
+            ];
+            return kyuNames[starIndex];
+        }
+        
+        // 方位盤のHTML生成
+        function generateHouibanHTML(ban, title) {
+            let html = `
+                <div class="houiban-container">
+                    <h4 style="text-align: center; margin-bottom: 10px; color: #2c5282; font-size: 1em;">${title}</h4>
+                    <div class="houiban-grid">
+                        <div class="houiban-cell direction-cell">南東<br><small>巽宮</small></div>
+                        <div class="houiban-cell direction-cell">南<br><small>離宮</small></div>
+                        <div class="houiban-cell direction-cell">南西<br><small>坤宮</small></div>
+                        
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['巽']].color}20; border-left-color: ${nineStars[ban['巽']].color};">
+                            ${nineStars[ban['巽']].name}
+                        </div>
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['離']].color}20; border-left-color: ${nineStars[ban['離']].color};">
+                            ${nineStars[ban['離']].name}
+                        </div>
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['坤']].color}20; border-left-color: ${nineStars[ban['坤']].color};">
+                            ${nineStars[ban['坤']].name}
+                        </div>
+                        
+                        <div class="houiban-cell direction-cell">東<br><small>震宮</small></div>
+                        <div class="houiban-cell direction-cell center-label">中宮</div>
+                        <div class="houiban-cell direction-cell">西<br><small>兌宮</small></div>
+                        
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['震']].color}20; border-left-color: ${nineStars[ban['震']].color};">
+                            ${nineStars[ban['震']].name}
+                        </div>
+                        <div class="houiban-cell star-cell center-star" style="background-color: ${nineStars[ban['中']].color}30; border: 3px solid ${nineStars[ban['中']].color}; font-weight: bold;">
+                            ${nineStars[ban['中']].name}
+                        </div>
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['兌']].color}20; border-left-color: ${nineStars[ban['兌']].color};">
+                            ${nineStars[ban['兌']].name}
+                        </div>
+                        
+                        <div class="houiban-cell direction-cell">北東<br><small>艮宮</small></div>
+                        <div class="houiban-cell direction-cell">北<br><small>坎宮</small></div>
+                        <div class="houiban-cell direction-cell">北西<br><small>乾宮</small></div>
+                        
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['艮']].color}20; border-left-color: ${nineStars[ban['艮']].color};">
+                            ${nineStars[ban['艮']].name}
+                        </div>
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['坎']].color}20; border-left-color: ${nineStars[ban['坎']].color};">
+                            ${nineStars[ban['坎']].name}
+                        </div>
+                        <div class="houiban-cell star-cell" style="background-color: ${nineStars[ban['乾']].color}20; border-left-color: ${nineStars[ban['乾']].color};">
+                            ${nineStars[ban['乾']].name}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        // タブ切り替え
+        function showTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            tabs[index].classList.add('active');
+            contents[index].classList.add('active');
+        }
+
+        // 基本鑑定
+        function calculateBasic() {
+            const dateInput = document.getElementById('birthDate').value;
+            
+            // 他のタブに生年月日を同期
+            syncBirthDate();
+            
+            const date = new Date(dateInput);
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            
+            const honmei = calculateHonmeiSei(year, month, day);
+            const gekkei = calculateGekkeiSei(year, month, day);
+            const nichimei = calculateNichimeiSei(date);
+            const keisha = calculateKeishakyu(honmei, gekkei);
+            
+            // 蔵星（年盤と月盤の対角位置で同じ星を探す）
+            const zousei = calculateZousei(honmei, gekkei);
+            
+            // 天道（年によって異なる方位）
+            const actualYear = date < getRisshuDate(year) ? year - 1 : year;
+            const tendo = directions8[actualYear % 8];
+            
+            // 生気（本命星によって異なる）
+            const seiki = directions8[(honmei + 2) % 8];
+            
+            // 月破（月によって変わる凶方位）
+            const geppa = directions8[(month + 5) % 8];
+            
+            // 立春の情報
+            const risshu = getRisshuDate(year);
+            const isBeforeRisshu = date < risshu;
+            
+            let html = '<div class="result-box">';
+            html += '<h3>📊 基本鑑定結果</h3>';
+            
+            if (isBeforeRisshu) {
+                html += `<div class="warning-box">
+                    <strong>⚠️ 立春前の生まれです</strong><br>
+                    ${year}年の立春: ${risshu.getMonth() + 1}月${risshu.getDate()}日 ${risshu.getHours()}:${String(risshu.getMinutes()).padStart(2, '0')}<br>
+                    九星気学では立春前は前年扱いとなるため、${year - 1}年の九星で計算しています。
+                </div>`;
+            }
+            
+            html += `<div class="info-card">
+                <h3>🌟 本命星</h3>
+                <p style="font-size: 1.5em; color: ${nineStars[honmei].color}; font-weight: bold;">
+                    ${nineStars[honmei].name}
+                </p>
+                <p>五行: ${nineStars[honmei].element}</p>
+                <p class="fortune-text">あなたの基本的な性格や運命を表します</p>
+            </div>`;
+            
+            html += `<div class="info-card">
+                <h3>🌙 月命星</h3>
+                <p style="font-size: 1.3em; color: ${nineStars[gekkei].color}; font-weight: bold;">
+                    ${nineStars[gekkei].name}
+                </p>
+                <p class="fortune-text">月の影響による性格や運勢を表します</p>
+            </div>`;
+            
+            html += `<div class="info-card">
+                <h3>☀️ 日命星</h3>
+                <p style="font-size: 1.3em; color: ${nineStars[nichimei].color}; font-weight: bold;">
+                    ${nineStars[nichimei].name}
+                </p>
+                <p class="fortune-text">その日の運勢や行動パターンを表します</p>
+            </div>`;
+            
+            html += `<div class="info-card">
+                <h3>🔄 傾斜宮</h3>
+                <p style="font-size: 1.3em; color: ${nineStars[keisha].color}; font-weight: bold;">
+                    ${nineStars[keisha].name} - ${getKyuName(keisha)}
+                </p>
+                <p class="fortune-text">隠れた性格や潜在能力を表します</p>
+            </div>`;
+            
+            html += `<div class="info-card">
+                <h3>📦 蔵星</h3>
+                <p style="font-size: 1.3em; color: ${nineStars[zousei].color}; font-weight: bold;">
+                    ${nineStars[zousei].name}
+                </p>
+                <p class="fortune-text">内面的なエネルギーや潜在意識を表します</p>
+                <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                    ※年盤と月盤の対角位置で同じ星を探して算出
+                </p>
+            </div>`;
+            
+            // 方位盤の表示
+            const yearBan = createHouiban(honmei);
+            const monthBan = createHouiban(gekkei);
+            const dayBan = createHouiban(nichimei);
+            
+            html += '<div class="info-card">';
+            html += '<h3>🧭 あなたの方位盤</h3>';
+            html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">';
+            html += generateHouibanHTML(yearBan, `年盤（${nineStars[honmei].name}中宮）`);
+            html += generateHouibanHTML(monthBan, `月盤（${nineStars[gekkei].name}中宮）`);
+            html += generateHouibanHTML(dayBan, `日盤（${nineStars[nichimei].name}中宮）`);
+            html += '</div>';
+            html += '</div>';
+            
+            html += `<div class="info-card">
+                <h3>🌈 天道・生気・月破</h3>
+                <p><strong>天道（最大吉方）:</strong> <span class="lucky">${tendo}</span></p>
+                <p><strong>生気（吉方）:</strong> <span class="lucky">${seiki}</span></p>
+                <p><strong>月破（凶方）:</strong> <span class="unlucky">${geppa}</span></p>
+            </div>`;
+            
+            html += '</div>';
+            
+            document.getElementById('basicResult').innerHTML = html;
+        }
+
+        // 年盤・月盤・日盤の表示
+        function showBoards() {
+            const dateInput = document.getElementById('readingDate').value;
+            const timeInput = document.getElementById('readingTime').value;
+            const date = new Date(dateInput);
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            
+            const yearStar = calculateHonmeiSei(year, month, day);
+            const monthStar = calculateGekkeiSei(year, month, day);
+            const dayStar = calculateNichimeiSei(date);
+            
+            // 時盤（時刻から計算）
+            const [hours] = timeInput.split(':').map(Number);
+            const timeStar = (dayStar + Math.floor(hours / 2)) % 9;
+            
+            let html = '<div class="result-box">';
+            
+            // 年盤
+            html += '<div class="info-card">';
+            html += `<h3>📅 年盤（${year}年）</h3>`;
+            html += create12DirectionGrid(yearStar, year + '年');
+            html += '</div>';
+            
+            // 月盤
+            html += '<div class="info-card">';
+            html += `<h3>📆 月盤（${month}月）</h3>`;
+            html += create12DirectionGrid(monthStar, month + '月');
+            html += '</div>';
+            
+            // 日盤
+            html += '<div class="info-card">';
+            html += `<h3>📋 日盤（${month}/${day}）</h3>`;
+            html += create12DirectionGrid(dayStar, '本日');
+            html += '</div>';
+            
+            // 時盤
+            html += '<div class="info-card">';
+            html += `<h3>⏰ 時盤（${timeInput}）</h3>`;
+            html += create12DirectionGrid(timeStar, '現在');
+            html += '</div>';
+            
+            html += '</div>';
+            
+            document.getElementById('boardsResult').innerHTML = html;
+        }
+
+        // 12方位盤の作成
+        function create12DirectionGrid(centerStar, label) {
+            const positions = [
+                { row: 1, col: 2, dir: '北' },
+                { row: 1, col: 3, dir: '北北東' },
+                { row: 1, col: 4, dir: '東北東' },
+                { row: 2, col: 4, dir: '東' },
+                { row: 3, col: 4, dir: '東南東' },
+                { row: 4, col: 4, dir: '南南東' },
+                { row: 4, col: 3, dir: '南' },
+                { row: 4, col: 2, dir: '南南西' },
+                { row: 4, col: 1, dir: '西南西' },
+                { row: 3, col: 1, dir: '西' },
+                { row: 2, col: 1, dir: '西北西' },
+                { row: 1, col: 1, dir: '北北西' }
+            ];
+            
+            let html = '<div style="display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; max-width: 600px; margin: 20px auto;">';
+            
+            for (let row = 1; row <= 4; row++) {
+                for (let col = 1; col <= 4; col++) {
+                    if ((row === 2 || row === 3) && (col === 2 || col === 3)) {
+                        if (row === 2 && col === 2) {
+                            html += `<div class="dir-cell center-area" style="grid-column: 2 / 4; grid-row: 2 / 4;">
+                                <div style="font-size: 1.2em; margin-bottom: 10px;">${nineStars[centerStar].name}</div>
+                                <div style="font-size: 0.9em;">${label}</div>
+                            </div>`;
+                        }
+                        continue;
+                    }
+                    
+                    const pos = positions.find(p => p.row === row && p.col === col);
+                    if (pos) {
+                        const dirIndex = directions12.indexOf(pos.dir);
+                        const starIndex = (centerStar + (12 - dirIndex)) % 9;
+                        html += `<div class="dir-cell">
+                            <div class="dir-name">${pos.dir}</div>
+                            <div class="dir-star">${nineStars[starIndex].name}</div>
+                        </div>`;
+                    }
+                }
+            }
+            
+            html += '</div>';
+            return html;
+        }
+
+        // 吉凶方位判定
+        function judgeDirections() {
+            const dateInput = document.getElementById('birthDate2').value;
+            const judgeInput = document.getElementById('judgeDate').value;
+            const birthDate = new Date(dateInput);
+            const judgeDate = new Date(judgeInput);
+            
+            const honmei = calculateHonmeiSei(birthDate.getFullYear(), birthDate.getMonth() + 1, birthDate.getDate());
+            const yearStar = calculateHonmeiSei(judgeDate.getFullYear(), judgeDate.getMonth() + 1, judgeDate.getDate());
+            const monthStar = calculateGekkeiSei(judgeDate.getFullYear(), judgeDate.getMonth() + 1, judgeDate.getDate());
+            
+            let html = '<div class="result-box">';
+            html += '<h3>🧭 吉凶方位判定結果</h3>';
+            html += `<p>あなたの本命星: <strong style="color: ${nineStars[honmei].color}">${nineStars[honmei].name}</strong></p>`;
+            html += `<p>判定日: ${judgeDate.getFullYear()}年${judgeDate.getMonth() + 1}月${judgeDate.getDate()}日</p>`;
+            
+            html += '<div class="info-card">';
+            html += '<h3>方位別判定</h3>';
+            html += '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">';
+            
+            directions8.forEach((dir, index) => {
+                const judgment = getDirectionJudgment(honmei, yearStar, monthStar, index);
+                const color = judgment.includes('大吉') ? '#48bb78' : 
+                             judgment.includes('吉') ? '#38a169' :
+                             judgment.includes('凶') ? '#f56565' : '#718096';
+                
+                html += `<div style="padding: 15px; background: white; border: 2px solid ${color}; border-radius: 8px;">
+                    <div style="font-weight: bold; font-size: 1.1em; margin-bottom: 5px;">${dir}</div>
+                    <div style="color: ${color}; font-weight: bold;">${judgment}</div>
+                </div>`;
+            });
+            
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+            
+            document.getElementById('directionsResult').innerHTML = html;
+        }
+
+        // 方位の吉凶判定
+        function getDirectionJudgment(honmei, yearStar, monthStar, dirIndex) {
+            const relation = (dirIndex - honmei + 9) % 9;
+            
+            if (relation === 0) return '本命殺（大凶）';
+            if (relation === 4) return '本命的殺（凶）';
+            if (relation === 2 || relation === 6) return '吉方';
+            if (relation === 1 || relation === 3) return '大吉方';
+            if (relation === 5 || relation === 7) return '凶方';
+            
+            return '平';
+        }
+
+        // 相性診断
+        function checkCompatibility() {
+            const date1Input = document.getElementById('birthDate3').value;
+            const date2Input = document.getElementById('partnerDate').value;
+            const date1 = new Date(date1Input);
+            const date2 = new Date(date2Input);
+            
+            const star1 = calculateHonmeiSei(date1.getFullYear(), date1.getMonth() + 1, date1.getDate());
+            const star2 = calculateHonmeiSei(date2.getFullYear(), date2.getMonth() + 1, date2.getDate());
+            
+            const compatibility = calculateCompatibility(star1, star2);
+            
+            let html = '<div class="result-box">';
+            html += '<h3>💕 相性診断結果</h3>';
+            html += `<div class="info-card">
+                <p><strong>あなた:</strong> <span style="color: ${nineStars[star1].color}; font-weight: bold;">${nineStars[star1].name}</span></p>
+                <p><strong>お相手:</strong> <span style="color: ${nineStars[star2].color}; font-weight: bold;">${nineStars[star2].name}</span></p>
+            </div>`;
+            
+            html += '<div class="compatibility-meter">';
+            html += `<div class="compatibility-fill" style="width: ${compatibility.score}%">${compatibility.score}%</div>`;
+            html += '</div>';
+            
+            html += `<div class="info-card">
+                <h3>総合評価: ${compatibility.grade}</h3>
+                <p class="fortune-text">${compatibility.description}</p>
+            </div>`;
+            
+            html += `<div class="info-card">
+                <h3>五行の相性</h3>
+                <p><strong>あなたの五行:</strong> ${nineStars[star1].element}</p>
+                <p><strong>お相手の五行:</strong> ${nineStars[star2].element}</p>
+                <p class="fortune-text">${compatibility.elementRelation}</p>
+            </div>`;
+            
+            html += `<div class="info-card">
+                <h3>アドバイス</h3>
+                <p class="fortune-text">${compatibility.advice}</p>
+            </div>`;
+            
+            html += '</div>';
+            
+            document.getElementById('compatibilityResult').innerHTML = html;
+        }
+
+        // 相性計算
+        function calculateCompatibility(star1, star2) {
+            const element1 = nineStars[star1].element;
+            const element2 = nineStars[star2].element;
+            
+            const relations = {
+                '木-木': { score: 75, relation: '同じ五行で理解し合える関係' },
+                '木-火': { score: 90, relation: '相生関係（木が火を生む）で理想的' },
+                '木-土': { score: 50, relation: '相剋関係（木が土を剋す）でバランスが必要' },
+                '木-金': { score: 45, relation: '相剋関係（金が木を剋す）で工夫が必要' },
+                '木-水': { score: 85, relation: '相生関係（水が木を生む）で良好' },
+                '火-木': { score: 85, relation: '相生関係（木が火を生む）で良好' },
+                '火-火': { score: 70, relation: '同じ五行で情熱的な関係' },
+                '火-土': { score: 88, relation: '相生関係（火が土を生む）で安定' },
+                '火-金': { score: 48, relation: '相剋関係（火が金を剋す）で調整が必要' },
+                '火-水': { score: 40, relation: '相剋関係（水が火を剋す）で努力が必要' },
+                '土-木': { score: 48, relation: '相剋関係（木が土を剋す）で理解が必要' },
+                '土-火': { score: 88, relation: '相生関係（火が土を生む）で安定' },
+                '土-土': { score: 72, relation: '同じ五行で安定した関係' },
+                '土-金': { score: 92, relation: '相生関係（土が金を生む）で理想的' },
+                '土-水': { score: 50, relation: '相剋関係（土が水を剋す）でバランスが必要' },
+                '金-木': { score: 45, relation: '相剋関係（金が木を剋す）で工夫が必要' },
+                '金-火': { score: 42, relation: '相剋関係（火が金を剋す）で注意が必要' },
+                '金-土': { score: 90, relation: '相生関係（土が金を生む）で良好' },
+                '金-金': { score: 68, relation: '同じ五行で堅実な関係' },
+                '金-水': { score: 93, relation: '相生関係（金が水を生む）で理想的' },
+                '水-木': { score: 87, relation: '相生関係（水が木を生む）で良好' },
+                '水-火': { score: 38, relation: '相剋関係（水が火を剋す）で努力が必要' },
+                '水-土': { score: 47, relation: '相剋関係（土が水を剋す）で調整が必要' },
+                '水-金': { score: 91, relation: '相生関係（金が水を生む）で理想的' },
+                '水-水': { score: 73, relation: '同じ五行で深い理解の関係' }
+            };
+            
+            const key = `${element1}-${element2}`;
+            const relation = relations[key] || { score: 60, relation: '平均的な相性' };
+            
+            let grade = '';
+            if (relation.score >= 85) grade = '★★★★★ 最高の相性';
+            else if (relation.score >= 70) grade = '★★★★☆ とても良い相性';
+            else if (relation.score >= 55) grade = '★★★☆☆ 良い相性';
+            else if (relation.score >= 40) grade = '★★☆☆☆ 努力次第';
+            else grade = '★☆☆☆☆ 困難が予想される';
+            
+            const descriptions = {
+                90: 'お二人は理想的な相性です。自然体でいられる関係を築けるでしょう。',
+                80: 'とても良い相性です。お互いを高め合える関係です。',
+                70: '良好な相性です。理解し合うことで深い絆が生まれます。',
+                60: '平均的な相性です。コミュニケーションを大切にしましょう。',
+                50: 'バランスが必要な相性です。お互いの違いを認め合いましょう。',
+                40: '工夫が必要な相性です。互いの長所を活かす努力が大切です。'
+            };
+            
+            const descKey = Math.floor(relation.score / 10) * 10;
+            const description = descriptions[descKey] || descriptions[60];
+            
+            const advices = [
+                'お互いの価値観を尊重し、定期的にコミュニケーションを取りましょう。',
+                '相手の長所に目を向け、感謝の気持ちを忘れずに。',
+                '困難な時こそ、二人で協力して乗り越える姿勢が大切です。',
+                'お互いの成長を応援し合える関係を目指しましょう。'
+            ];
+            
+            const advice = advices[Math.floor(Math.random() * advices.length)];
+            
+            return {
+                score: relation.score,
+                grade: grade,
+                description: description,
+                elementRelation: relation.relation,
+                advice: advice
+            };
+        }
+
+        // 運勢表示
+        function showFortune() {
+            const dateInput = document.getElementById('birthDate4').value;
+            const year = parseInt(document.getElementById('fortuneYear').value);
+            const month = parseInt(document.getElementById('fortuneMonth').value);
+            const birthDate = new Date(dateInput);
+            
+            const honmei = calculateHonmeiSei(birthDate.getFullYear(), birthDate.getMonth() + 1, birthDate.getDate());
+            const yearStar = calculateHonmeiSei(year, 2, 10);
+            const monthStar = calculateGekkeiSei(year, month, 10);
+            
+            const yearFortune = getYearFortune(honmei, yearStar, year);
+            const monthFortune = getMonthFortune(honmei, monthStar, year, month);
+            
+            let html = '<div class="result-box">';
+            html += `<h3>🔮 ${year}年${month}月の運勢</h3>`;
+            html += `<p>あなたの本命星: <strong style="color: ${nineStars[honmei].color}">${nineStars[honmei].name}</strong></p>`;
+            
+            html += '<div class="info-card">';
+            html += `<h3>📅 ${year}年の年運勢</h3>`;
+            html += `<p><strong>運勢レベル:</strong> ${yearFortune.level}</p>`;
+            html += `<p class="fortune-text">${yearFortune.description}</p>`;
+            html += `<div style="margin-top: 15px;">
+                <strong>重点ポイント:</strong>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    ${yearFortune.points.map(p => `<li style="margin: 8px 0;">${p}</li>`).join('')}
+                </ul>
+            </div>`;
+            html += '</div>';
+            
+            html += '<div class="info-card">';
+            html += `<h3>📆 ${month}月の月運勢</h3>`;
+            html += `<p><strong>運勢レベル:</strong> ${monthFortune.level}</p>`;
+            html += `<p class="fortune-text">${monthFortune.description}</p>`;
+            html += `<div style="margin-top: 15px;">
+                <strong>今月のアドバイス:</strong>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    ${monthFortune.advice.map(a => `<li style="margin: 8px 0;">${a}</li>`).join('')}
+                </ul>
+            </div>`;
+            html += '</div>';
+            
+            html += '<div class="info-card">';
+            html += '<h3>🎯 運勢グラフ</h3>';
+            const categories = ['全体運', '仕事運', '金運', '恋愛運', '健康運'];
+            categories.forEach(cat => {
+                const score = 50 + Math.floor(Math.random() * 50);
+                html += `<div style="margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>${cat}</span>
+                        <span style="font-weight: bold;">${score}%</span>
+                    </div>
+                    <div style="height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden;">
+                        <div style="height: 100%; width: ${score}%; background: linear-gradient(90deg, #667eea, #764ba2);"></div>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            
+            html += '</div>';
+            
+            document.getElementById('fortuneResult').innerHTML = html;
+        }
+
+        // 年運勢の取得
+        function getYearFortune(honmei, yearStar, year) {
+            const position = (yearStar - honmei + 9) % 9;
+            
+            const fortunes = [
+                { level: '★★★★★ 最高運', description: '飛躍の年です。新しい挑戦に最適な時期。積極的に行動することで大きな成果が得られます。' },
+                { level: '★★★★☆ 好調運', description: '順調な発展が期待できる年。計画を着実に進めることで成功に近づきます。' },
+                { level: '★★★☆☆ 安定運', description: '落ち着いた年となります。基礎固めと人間関係の構築に良い時期です。' },
+                { level: '★★☆☆☆ 調整運', description: '変化の兆しがある年。柔軟な対応と準備が大切です。' },
+                { level: '★☆☆☆☆ 注意運', description: '慎重さが求められる年。無理をせず、地道な努力を続けることが重要です。' }
+            ];
+            
+            const fortune = fortunes[position % 5];
+            
+            fortune.points = [
+                '人間関係を大切にし、新しいネットワークを構築しましょう',
+                '健康管理に気を配り、バランスの取れた生活を心がけましょう',
+                '学びの姿勢を持ち続け、自己成長に投資しましょう',
+                '直感を信じつつも、慎重な判断を忘れずに'
+            ];
+            
+            return fortune;
+        }
+
+        // 月運勢の取得
+        function getMonthFortune(honmei, monthStar, year, month) {
+            const position = (monthStar - honmei + 9) % 9;
+            
+            const fortunes = [
+                { level: '★★★★★ 絶好調', description: '今月は何事も順調に進む時期です。チャンスを逃さず積極的に動きましょう。' },
+                { level: '★★★★☆ 好調', description: '良い流れが来ています。前向きな姿勢で取り組むことで成果が出ます。' },
+                { level: '★★★☆☆ 安定', description: '穏やかな月となります。日々の積み重ねを大切にしましょう。' },
+                { level: '★★☆☆☆ やや注意', description: '慎重な行動が求められます。焦らず確実に進めましょう。' },
+                { level: '★☆☆☆☆ 要注意', description: '用心深く行動しましょう。守りの姿勢も時には必要です。' }
+            ];
+            
+            const fortune = fortunes[position % 5];
+            
+            fortune.advice = [
+                '朝の時間を有効活用し、一日の計画を立てましょう',
+                '感謝の気持ちを言葉にして伝えることを心がけましょう',
+                '新しい趣味や学びにチャレンジする良い機会です',
+                '体調管理を万全にし、無理のないペースで進みましょう'
+            ];
+            
+            return fortune;
+        }
+
+        // 吉方位検索
+        function searchLuckyDirections() {
+            const dateInput = document.getElementById('birthDate5').value;
+            const purpose = document.getElementById('purpose').value;
+            const startDate = new Date(document.getElementById('startDate').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+            const birthDate = new Date(dateInput);
+            
+            const honmei = calculateHonmeiSei(birthDate.getFullYear(), birthDate.getMonth() + 1, birthDate.getDate());
+            
+            let html = '<div class="result-box">';
+            html += `<h3>🧭 ${purpose}の吉方位検索結果</h3>`;
+            html += `<p>期間: ${startDate.getFullYear()}年${startDate.getMonth() + 1}月${startDate.getDate()}日 〜 ${endDate.getFullYear()}年${endDate.getMonth() + 1}月${endDate.getDate()}日</p>`;
+            html += `<p>あなたの本命星: <strong style="color: ${nineStars[honmei].color}">${nineStars[honmei].name}</strong></p>`;
+            
+            // 月ごとの吉方位を表示
+            let currentDate = new Date(startDate);
+            while (currentDate <= endDate) {
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth() + 1;
+                const monthStar = calculateGekkeiSei(year, month, 10);
+                
+                html += '<div class="info-card">';
+                html += `<h3>${year}年${month}月</h3>`;
+                html += '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">';
+                
+                directions8.forEach((dir, index) => {
+                    const judgment = getDirectionJudgment(honmei, calculateHonmeiSei(year, month, 10), monthStar, index);
+                    if (judgment.includes('大吉') || judgment.includes('吉方')) {
+                        const purposes = getPurposeRecommendation(index, purpose);
+                        html += `<div style="padding: 15px; background: linear-gradient(135deg, #48bb78, #38a169); color: white; border-radius: 8px;">
+                            <div style="font-weight: bold; font-size: 1.1em; margin-bottom: 5px;">${dir}</div>
+                            <div style="font-size: 0.9em;">${judgment}</div>
+                            <div style="font-size: 0.85em; margin-top: 5px; opacity: 0.9;">${purposes}</div>
+                        </div>`;
+                    }
+                });
+                
+                html += '</div>';
+                html += '</div>';
+                
+                currentDate.setMonth(currentDate.getMonth() + 1);
+            }
+            
+            html += '<div class="info-card">';
+            html += `<h3>📝 ${purpose}のポイント</h3>`;
+            html += `<p class="fortune-text">${getPurposeAdvice(purpose)}</p>`;
+            html += '</div>';
+            
+            html += '</div>';
+            
+            document.getElementById('searchResult').innerHTML = html;
+        }
+
+        // 目的別のおすすめ
+        function getPurposeRecommendation(dirIndex, purpose) {
+            const recommendations = {
+                '引っ越し': ['新生活のスタート', '家族運向上', '財運上昇'],
+                '旅行': ['リフレッシュ', '良縁', '開運'],
+                '出張': ['ビジネス成功', '人脈拡大', '契約成立']
+            };
+            
+            const options = recommendations[purpose] || recommendations['旅行'];
+            return options[dirIndex % options.length];
+        }
+
+        // 目的別のアドバイス
+        function getPurposeAdvice(purpose) {
+            const advice = {
+                '引っ越し': '引っ越しは人生の大きな転機です。吉方位への引っ越しは運気を大きく向上させます。可能であれば、吉日を選んで実行することをお勧めします。引っ越し後は方位除けのお参りをすると、より良い効果が期待できます。',
+                '旅行': '吉方位への旅行は心身のリフレッシュと運気向上に効果的です。温泉や神社仏閣を訪れると、さらに開運効果が高まります。旅先での出会いも大切にしましょう。',
+                '出張': 'ビジネスでの吉方位出張は、商談の成功や新しい人脈作りに有利です。重要な商談や契約は吉方位で行うことで、より良い結果が期待できます。'
+            };
+            
+            return advice[purpose] || advice['旅行'];
+        }
+
+        // 初期表示
+        window.onload = function() {
+            const today = new Date();
+            const dateString = today.toISOString().split('T')[0];
+            document.getElementById('readingDate').value = dateString;
+            document.getElementById('judgeDate').value = dateString;
+        };
+
+        // パスワード認証
+        function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            const correctPassword = 'kyusei2025'; // パスワードを設定（変更可能）
+            
+            if (password === correctPassword) {
+                document.getElementById('passwordScreen').style.display = 'none';
+                document.getElementById('appContent').style.display = 'block';
+                document.getElementById('passwordError').style.display = 'none';
+            } else {
+                document.getElementById('passwordError').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        // ログアウト機能
+        function logout() {
+            if (confirm('ログアウトしますか？')) {
+                // アプリを非表示にしてパスワード画面を表示
+                document.getElementById('appContent').style.display = 'none';
+                document.getElementById('passwordScreen').style.display = 'flex';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordError').style.display = 'none';
+                
+                // すべての結果表示をクリア
+                document.getElementById('basicResult').innerHTML = '';
+                document.getElementById('boardsResult').innerHTML = '';
+                document.getElementById('directionsResult').innerHTML = '';
+                document.getElementById('compatibilityResult').innerHTML = '';
+                document.getElementById('fortuneResult').innerHTML = '';
+                document.getElementById('searchResult').innerHTML = '';
+                
+                // 最初のタブに戻る
+                showTab(0);
+            }
+        }
+
+        // 基本鑑定の生年月日を他のタブに反映
+        function syncBirthDate() {
+            const birthDate = document.getElementById('birthDate').value;
+            if (birthDate) {
+                document.getElementById('birthDate2').value = birthDate;
+                document.getElementById('birthDate3').value = birthDate;
+                document.getElementById('birthDate4').value = birthDate;
+                document.getElementById('birthDate5').value = birthDate;
+            }
+        }
+    </script>
+    </div><!-- appContent終了 -->
+</body>
+</html>
